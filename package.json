@@ -1,0 +1,14 @@
+{
+  "name": "skills-chapines",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent Skills para builders de Guatemala: datos guatemaltecos, landings con WhatsApp, español chapín y READMEs bilingües.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "npx -y github:folgmateo/agent-skills-lint --strict skills"
+  },
+  "author": "Mateo Folgar (https://github.com/folgmateo)",
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

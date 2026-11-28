@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-GT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{NEGOCIO}} · {{RUBRO}} en {{ZONA}}</title>
+  <meta name="description" content="{{NEGOCIO}}: {{RUBRO}} en {{ZONA}}. Reservá por WhatsApp en segundos. Precios desde Q{{PRECIO_DESDE}}.">
+  <meta property="og:title" content="{{NEGOCIO}} · {{RUBRO}} en {{ZONA}}">
+  <meta property="og:description" content="Reservá por WhatsApp en segundos.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{NEGOCIO}}",
+    "telephone": "+502{{WHATSAPP}}",
+    "address": { "@type": "PostalAddress", "streetAddress": "{{DIRECCION}}", "addressLocality": "{{ZONA}}", "addressCountry": "GT" },
+    "openingHours": "{{HORARIO_SCHEMA}}",
+    "priceRange": "Q"
+  }
+  </script>
+  <style>
+    :root { --primario: #0f766e; --texto: #1f2937; --fondo: #f8fafc; --wa: #128c4a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fondo); line-height: 1.6; }
+    a { color: inherit; }
+    .contenedor { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+    header.hero { background: var(--primario); color: #fff; padding: 4rem 0 3rem; }
+    .hero h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 .5rem; line-height: 1.15; }
+    .hero p { font-size: 1.15rem; margin: 0 0 1.5rem; }
+    .boton { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: .75rem 1.25rem; border-radius: 999px; background: var(--wa); color: #fff; font-weight: 700; text-decoration: none; }
+    .boton:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
+    section { padding: 3rem 0; }
+    h2 { font-size: 1.6rem; margin-top: 0; }
+    .servicios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding: 0; list-style: none; }
+    .servicio { background: #fff; border-radius: 16px; padding: 1.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+    .servicio h3 { margin: 0 0 .25rem; }
+    .precio { font-weight: 800; color: var(--primario); font-size: 1.2rem; }
+    .servicio a { display: inline-block; margin-top: .5rem; font-weight: 600; min-height: 44px; line-height: 44px; }
+    footer { padding: 2rem 0 6rem; font-size: .9rem; color: #4b5563; }
+    .flotante { position: fixed; right: 1rem; bottom: 1rem; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="contenedor">
+      <h1>{{NEGOCIO}}</h1>
+      <p>{{RUBRO}} en {{ZONA}}. {{PROPUESTA_DE_VALOR}}</p>
+      <a class="boton" href="https://wa.me/502{{WHATSAPP}}?text=Hola%2C%20quiero%20reservar%20una%20cita">Reservar por WhatsApp</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="servicios">
+      <div class="contenedor">
+        <h2>Servicios</h2>
+        <ul class="servicios">
+          <li class="servicio">
+            <h3>{{SERVICIO_1}}</h3>
+            <p>{{DESCRIPCION_1}}</p>
+            <div class="precio">Q{{PRECIO_1}}</div>
+            <a href="https://wa.me/502{{WHATSAPP}}?text=Hola%2C%20quiero%20agendar%3A%20{{SERVICIO_1_URL}}">Agendar →</a>
+          </li>
+          <li class="servicio">
+            <h3>{{SERVICIO_2}}</h3>
+            <p>{{DESCRIPCION_2}}</p>
+            <div class="precio">Q{{PRECIO_2}}</div>
+            <a href="https://wa.me/502{{WHATSAPP}}?text=Hola%2C%20quiero%20agendar%3A%20{{SERVICIO_2_URL}}">Agendar →</a>
+          </li>
+          <li class="servicio">
+            <h3>{{SERVICIO_3}}</h3>
+            <p>{{DESCRIPCION_3}}</p>
+            <div class="precio">Q{{PRECIO_3}}</div>
+            <a href="https://wa.me/502{{WHATSAPP}}?text=Hola%2C%20quiero%20agendar%3A%20{{SERVICIO_3_URL}}">Agendar →</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ubicacion">
+      <div class="contenedor">
+        <h2>Ubicación y horario</h2>
+        <p>{{DIRECCION}}, {{ZONA}}</p>
+        <p>{{HORARIO_LEGIBLE}}</p>
+        <p><a href="{{ENLACE_GOOGLE_MAPS}}" rel="noopener">Abrir en Google Maps</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="contenedor">© {{ANIO}} {{NEGOCIO}} · Tel. {{WHATSAPP_FORMATO}}</div>
+  </footer>
+
+  <a class="boton flotante" href="https://wa.me/502{{WHATSAPP}}?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n" aria-label="Escribir por WhatsApp">WhatsApp</a>
+</body>
+</html>
