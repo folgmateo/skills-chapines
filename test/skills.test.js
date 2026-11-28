@@ -46,6 +46,40 @@ test("chapin.mjs: teléfono, departamentos, errores", () => {
   assert.equal(run("--help").status, 0);
 });
 
+test("chapin.mjs: argumentos faltantes o vacíos fallan con exit 1 y mensaje en stderr", () => {
+  for (const args of [["nit"], ["nit", ""], ["nit", " , "], ["cui"], ["letras"], ["letras", ""], ["letras", "Q"], ["iva"], ["telefono"]]) {
+    const r = run(...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.notEqual(r.stderr.trim(), "", args.join(" "));
+  }
+});
+
+test("chapin.mjs: --sin-iva funciona en cualquier posición y montos inválidos fallan", () => {
+  assert.equal(run("iva", "--sin-iva", "100").json.total, 112);
+  assert.equal(run("iva", "abc").status, 1);
+  assert.equal(run("letras", "-5").status, 1);
+});
+
+test("chapin.mjs: departamento desconocido es un error (exit 1)", () => {
+  const r = run("departamento", "Narnia");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Narnia/);
+});
+
+test("chapin.mjs: redondeo de centavos sin error de coma flotante", () => {
+  assert.equal(run("letras", "1.005").json.letras, "UN QUETZAL CON 01/100");
+  assert.equal(run("letras", "0").json.letras, "CERO QUETZALES CON 00/100");
+  assert.equal(run("letras", "1000000").json.letras, "UN MILLÓN DE QUETZALES CON 00/100");
+});
+
+test("chapin.mjs: --version coincide con package.json; --help documenta los códigos de salida", () => {
+  const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  const v = spawnSync(process.execPath, [script, "--version"], { encoding: "utf8" });
+  assert.equal(v.status, 0);
+  assert.equal(v.stdout.trim(), pkg.version);
+  assert.match(run("--help").stdout, /Códigos de salida/);
+});
+
 test("la plantilla de landing está completa", () => {
   const html = readFileSync(path.join(root, "skills", "landing-negocio-local", "assets", "plantilla.html"), "utf8");
   assert.match(html, /<html lang="es-GT">/);
