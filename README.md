@@ -2,10 +2,23 @@
 
 [![CI](https://github.com/folgmateo/skills-chapines/actions/workflows/ci.yml/badge.svg)](https://github.com/folgmateo/skills-chapines/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
 **Agent Skills hechas en Guatemala para builders de Guatemala.** Le enseñan a tu agente (Cursor, Claude, Grok Bot, OpenClaw o cualquier cliente compatible con [Agent Skills](https://agentskills.io)) a trabajar con datos chapines, armar landings que venden por WhatsApp, escribir como guatemalteco y documentar proyectos en español e inglés.
 
 > *English version below.*
+
+## Quickstart
+
+Requiere Node.js 18 o superior. No tiene dependencias que instalar.
+
+```bash
+git clone --depth 1 https://github.com/folgmateo/skills-chapines
+cd skills-chapines
+node skills/datos-guatemala/scripts/chapin.mjs nit 576937-K
+```
+
+Para usarlas con tu agente, copiá la carpeta de la skill (ver [Instalación](#instalación)).
 
 ## Skills incluidas
 
@@ -47,13 +60,64 @@ Con las skills instaladas, pedile al agente:
 - *"Adaptá los textos de mi app al español de Guatemala con voseo"* → `espanol-chapin`
 - *"Escribí el README de este repo"* → `readme-bilingue`
 
-El script de `datos-guatemala` también funciona solo:
+El script de `datos-guatemala` también funciona solo (salida JSON. Código de salida `1` si el uso es incorrecto o el dato no se puede procesar; un NIT o CUI inválido se reporta con `"valido": false` y sale con `0`):
+
+**1. Validar varios NIT** (el segundo tiene un verificador incorrecto):
 
 ```bash
-node skills/datos-guatemala/scripts/chapin.mjs nit 576937-K
-node skills/datos-guatemala/scripts/chapin.mjs letras 1250.50
-# → "MIL DOSCIENTOS CINCUENTA QUETZALES CON 50/100"
+node skills/datos-guatemala/scripts/chapin.mjs nit "576937-K,576937-1"
 ```
+
+```json
+[
+  {
+    "normalizado": "576937K",
+    "consumidorFinal": false,
+    "formateado": "576937-K",
+    "verificadorEsperado": "K",
+    "valido": true
+  },
+  {
+    "normalizado": "5769371",
+    "consumidorFinal": false,
+    "formateado": "576937-1",
+    "verificadorEsperado": "K",
+    "valido": false,
+    "motivo": "Dígito verificador incorrecto: se esperaba K"
+  }
+]
+```
+
+**2. Monto en letras para una factura o cheque:**
+
+```bash
+node skills/datos-guatemala/scripts/chapin.mjs letras 1250.50
+```
+
+```json
+{
+  "monto": 1250.5,
+  "letras": "MIL DOSCIENTOS CINCUENTA QUETZALES CON 50/100"
+}
+```
+
+**3. Teléfono de WhatsApp con mensaje precargado:**
+
+```bash
+node skills/datos-guatemala/scripts/chapin.mjs telefono "5555 1234" "Hola, quiero una cita"
+```
+
+```json
+{
+  "valido": true,
+  "e164": "+50255551234",
+  "nacional": "5555-1234",
+  "tipo": "movil",
+  "whatsapp": "https://wa.me/50255551234?text=Hola%2C%20quiero%20una%20cita"
+}
+```
+
+Ver todos los comandos con `node skills/datos-guatemala/scripts/chapin.mjs --help`.
 
 ## Calidad
 
@@ -64,6 +128,8 @@ node skills/datos-guatemala/scripts/chapin.mjs letras 1250.50
 ## Contribuir
 
 ¿Tenés una skill útil para Guatemala o Centroamérica? Abrí un PR con una carpeta nueva en `skills/`; el CI revisa el formato automáticamente.
+
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo y [ROADMAP.md](ROADMAP.md) para ideas concretas (buenas para tu primer PR).
 
 ---
 
@@ -76,7 +142,15 @@ node skills/datos-guatemala/scripts/chapin.mjs letras 1250.50
 - **espanol-chapin**: write UI/marketing copy in Guatemalan Spanish (voseo vs. usted, currency, dates, vocabulary).
 - **readme-bilingue**: Spanish-first open-source READMEs with an English section.
 
-Install: `npx -y degit folgmateo/skills-chapines/skills/<skill> .cursor/skills/<skill>`. All skills are linted in CI with agent-skills-lint.
+Quickstart (Node.js 18+, no dependencies):
+
+```bash
+git clone --depth 1 https://github.com/folgmateo/skills-chapines
+node skills-chapines/skills/datos-guatemala/scripts/chapin.mjs letras 1250.50
+# "letras": "MIL DOSCIENTOS CINCUENTA QUETZALES CON 50/100"
+```
+
+Install a skill: `npx -y degit folgmateo/skills-chapines/skills/<skill> .cursor/skills/<skill>`. All skills are linted in CI with agent-skills-lint. Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Licencia / License
 

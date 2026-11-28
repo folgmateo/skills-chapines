@@ -236,7 +236,8 @@ export function numeroALetras(n, apocope = false) {
  */
 export function montoEnLetras(monto, opciones = {}) {
     validarMonto(monto);
-    const centavosTotales = Math.round(monto * 100);
+    // + EPSILON: 1.005 * 100 es 100.4999… en coma flotante; debe redondear a 101 centavos.
+    const centavosTotales = Math.round((monto + Number.EPSILON) * 100);
     const enteros = Math.floor(centavosTotales / 100);
     const centavos = centavosTotales % 100;
     const palabras = numeroALetras(enteros, true);
@@ -297,31 +298,53 @@ const AYUDA = `Uso: node chapin.mjs <comando> [argumentos]
   quetzales <monto>              Formato Q1,234.50
   telefono <tel> [mensaje]       Normaliza +502 y genera enlace wa.me
   departamento [código|nombre]   Lista o busca departamentos
+  --version                      Muestra la versión
 
-Varios valores: separalos con comas, p. ej. nit "576937-K,1234-5"`;
+Varios valores: separalos con comas, p. ej. nit "576937-K,1234-5"
+Códigos de salida: 0 ok (incluye validaciones fallidas, ver "valido"), 1 error de uso o de datos, 2 comando desconocido`;
 
+// Mantener igual a "version" de package.json (lo verifica un test).
+export const VERSION = "1.0.0";
+
+/** Ejecuta un comando y devuelve el resultado; lanza Error si el uso o los datos son inválidos. */
 function ejecutar(comando, args) {
   const [valor, ...resto] = args;
+  const requerido = (v, nombre) => {
+    if (String(v ?? "").trim() === "") throw new Error(`Falta ${nombre}`);
+    return v;
+  };
   const lista = (v) => String(v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const listaRequerida = (v, nombre) => {
+    const arr = lista(requerido(v, nombre));
+    if (arr.length === 0) throw new Error(`Falta ${nombre}`);
+    return arr;
+  };
   const numero = (v) => {
-    const n = Number(String(v).replace(/[Qq,\s]/g, ""));
+    const limpio = String(requerido(v, "un monto")).replace(/[Qq,\s]/g, "");
+    const n = limpio === "" ? NaN : Number(limpio);
     if (!Number.isFinite(n)) throw new Error(`Monto inválido: ${v}`);
     return n;
   };
   const uno = (arr) => (arr.length === 1 ? arr[0] : arr);
   switch (comando) {
-    case "nit": return uno(lista(valor).map(validarNit));
-    case "cui": return uno(lista(valor).map(validarCui));
-    case "iva": return resto.includes("--sin-iva") ? agregarIva(numero(valor)) : desglosarIva(numero(valor));
-    case "letras": return { monto: numero(valor), letras: montoEnLetras(numero(valor)) };
-    case "quetzales": return { monto: numero(valor), formato: formatearQuetzales(numero(valor)) };
+    case "nit": return uno(listaRequerida(valor, "un NIT").map(validarNit));
+    case "cui": return uno(listaRequerida(valor, "un CUI").map(validarCui));
+    case "iva": {
+      const sinIva = args.includes("--sin-iva");
+      const monto = numero(args.find((a) => a !== "--sin-iva"));
+      return sinIva ? agregarIva(monto) : desglosarIva(monto);
+    }
+    case "letras": { const monto = numero(valor); return { monto, letras: montoEnLetras(monto) }; }
+    case "quetzales": { const monto = numero(valor); return { monto, formato: formatearQuetzales(monto) }; }
     case "telefono": {
-      const r = normalizarTelefono(valor);
+      const r = normalizarTelefono(requerido(valor, "un teléfono"));
       return r.valido ? { ...r, whatsapp: enlaceWhatsApp(valor, resto.join(" ") || undefined) } : r;
     }
     case "departamento": {
       if (!valor) return DEPARTAMENTOS;
-      return buscarDepartamento(valor) ?? { error: `No encontré "${valor}"` };
+      const d = buscarDepartamento(valor);
+      if (!d) throw new Error(`No encontré el departamento "${valor}"`);
+      return d;
     }
     default: return null;
   }
@@ -330,6 +353,10 @@ function ejecutar(comando, args) {
 const esPrincipal = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
 if (esPrincipal) {
   const [comando, ...args] = process.argv.slice(2);
+  if (comando === "--version" || comando === "-v") {
+    console.log(VERSION);
+    process.exit(0);
+  }
   if (!comando || comando === "-h" || comando === "--help") {
     console.log(AYUDA);
     process.exit(comando ? 0 : 1);

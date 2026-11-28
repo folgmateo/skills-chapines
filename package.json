@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Agent Skills para builders de Guatemala: datos guatemaltecos, landings con WhatsApp, español chapín y READMEs bilingües.",
+  "keywords": ["agent-skills", "guatemala", "nit", "cui", "dpi", "iva", "whatsapp", "claude", "cursor", "spanish"],
+  "homepage": "https://github.com/folgmateo/skills-chapines#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/folgmateo/skills-chapines.git" },
+  "bugs": { "url": "https://github.com/folgmateo/skills-chapines/issues" },
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
